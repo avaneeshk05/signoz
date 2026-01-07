@@ -2,7 +2,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import './CustomTimePicker.styles.scss';
 
-import { Input, Popover, Tooltip, Typography } from 'antd';
+import { Input, InputRef, Popover, Tooltip, Typography } from 'antd';
 import logEvent from 'api/common/logEvent';
 import cx from 'classnames';
 import { DATE_TIME_FORMATS } from 'constants/dateTimeFormats';
@@ -25,6 +25,7 @@ import {
 	useCallback,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from 'react';
 import { useSelector } from 'react-redux';
@@ -266,13 +267,15 @@ function CustomTimePicker({
 		// Call the debounced function with the input value
 		debouncedHandleInputChange(inputValue);
 	};
-
+	const inputRef = useRef<InputRef>(null);
 	const handleSelect = (label: string, value: string): void => {
 		if (label === 'Custom') {
 			setCustomDTPickerVisible?.(true);
 			return;
 		}
-
+		if (inputRef.current) {
+			inputRef.current.blur();
+		}
 		onSelect(value);
 		setSelectedTimePlaceholderValue(label);
 		setInputStatus('');
@@ -372,7 +375,8 @@ function CustomTimePicker({
 	};
 
 	return (
-		<div className="custom-time-picker">
+		// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+		<div className="custom-time-picker" onMouseDown={(e) => e.preventDefault()}>
 			<Tooltip title={getTooltipTitle()} placement="top">
 				<Popover
 					className={cx(
@@ -422,6 +426,7 @@ function CustomTimePicker({
 								: selectedTimePlaceholderValue
 						}
 						value={inputValue}
+						ref={inputRef}
 						onFocus={handleFocus}
 						onClick={handleFocus}
 						onBlur={handleBlur}
